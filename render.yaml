@@ -4,6 +4,7 @@ services:
     name: nasa-firebot
     runtime: docker
     plan: free
+    region: oregon   # US — Gemini geolocates this egress cleanly (Singapore gets "location not supported")
     healthCheckPath: /health
     envVars:
       - key: GEMINI_API_KEY
