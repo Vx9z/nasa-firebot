@@ -51,7 +51,12 @@ def ask():
     verbosity = (data.get('verbosity') or 'long').strip()
     if not question:
         return jsonify({'error': 'empty question'}), 400
-    return jsonify(rag.query(question, verbosity))
+    try:
+        return jsonify(rag.query(question, verbosity))
+    except Exception as e:
+        # Surface Gemini/backend failures as JSON so the client can show them,
+        # instead of a bare HTML 500.
+        return jsonify({'error': f'{type(e).__name__}: {e}'}), 500
 
 
 @app.route('/figures/<path:filename>')
