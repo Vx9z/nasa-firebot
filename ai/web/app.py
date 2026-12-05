@@ -2,8 +2,10 @@
 
 Run:  python ai/web/app.py   ->  http://127.0.0.1:8000
 """
+import json
 import os
 import sys
+import urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 
@@ -40,6 +42,22 @@ def index():
 @app.route('/health')
 def health():
     return jsonify({'ok': True})
+
+
+@app.route('/where')
+def where():
+    out = {'remote_addr': request.remote_addr}
+    try:
+        out['outbound_ip'] = urllib.request.urlopen('https://api.ipify.org', timeout=10).read().decode().strip()
+    except Exception as e:
+        out['outbound_ip'] = f'error: {e}'
+    ip = out.get('outbound_ip', '')
+    if ip and not ip.startswith('error'):
+        try:
+            out['geo'] = json.loads(urllib.request.urlopen(f'https://ipinfo.io/{ip}/json', timeout=10).read())
+        except Exception as e:
+            out['geo'] = f'error: {e}'
+    return jsonify(out)
 
 
 @app.route('/ask', methods=['POST', 'OPTIONS'])
